@@ -19,10 +19,26 @@
   html, body {
     @apply bg-mtg-bg text-white min-h-screen;
     font-family: 'Inter', sans-serif;
+    background-image:
+      radial-gradient(circle at top, rgba(255, 214, 102, 0.06), transparent 20%),
+      linear-gradient(180deg, #080910 0%, #0a0b11 42%, #07080d 100%);
   }
 
   h1, h2, h3, h4 {
     font-family: 'Cinzel', serif;
+  }
+
+  body {
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background: rgba(240, 200, 66, 0.3);
+    color: #fff8da;
+  }
+
+  a, button {
+    -webkit-tap-highlight-color: transparent;
   }
 
   ::-webkit-scrollbar {
