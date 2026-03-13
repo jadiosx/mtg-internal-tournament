@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: #0a0a0f;
+    --color-surface: #12121a;
+    --color-card: #1a1a26;
+    --color-border: #2a2a3a;
+    --color-gold: #c9a227;
+    --color-gold-light: #f0c842;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    @apply bg-mtg-bg text-white min-h-screen;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Cinzel', serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-surface);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold);
+  }
+}
+
+@layer components {
+  .gold-border {
+    border: 1px solid var(--color-gold);
+  }
+  .gold-text {
+    color: var(--color-gold);
+  }
+  .card-surface {
+    @apply bg-mtg-card border border-mtg-border rounded-lg;
+  }
+  .btn-gold {
+    @apply bg-gold text-black font-cinzel font-bold uppercase tracking-widest px-6 py-3 rounded
+           hover:bg-gold-light transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply border border-mtg-border text-white font-cinzel uppercase tracking-wider px-5 py-2.5 rounded
+           hover:border-gold hover:text-gold transition-all duration-200;
+  }
+  .section-title {
+    @apply font-cinzel font-bold uppercase tracking-widest text-gold text-sm;
+  }
+}
