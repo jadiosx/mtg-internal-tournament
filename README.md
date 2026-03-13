@@ -2,7 +2,6 @@
 
 A **bold, broadcast-style internal tournament site** for Magic: The Gathering — built for small groups of 10–12 players running **Pioneer · Round Robin · Best-of-3**.
 
-Live demo: [mtg-tournament-internal.web.app](https://mtg-tournament-internal.web.app)
 
 ---
 
