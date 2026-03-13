@@ -9,7 +9,7 @@ export default function AppShell() {
         <Outlet />
       </main>
       <footer className="border-t border-mtg-border py-4 text-center text-xs text-gray-600 font-cinzel tracking-widest uppercase">
-        MTG Internal Tournament — Pioneer Round Robin
+        MTG Internal Tournament
       </footer>
     </div>
   )

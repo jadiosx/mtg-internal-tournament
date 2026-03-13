@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ColorIdentity } from '../types/player'
+import type { MtgFormat } from '../types/tournament'
 import { createTournament, type PlayerInput } from '../lib/createTournament'
+import { MTG_FORMAT_OPTIONS } from '../lib/tournamentFormat'
 import Button from '../components/ui/Button'
 import PortraitUpload from '../components/player/PortraitUpload'
 
@@ -20,6 +22,8 @@ function newPlayer(): PlayerInput { return { name: '', alias: '', colorIdentity:
 export default function CreateTournamentPage() {
   const navigate = useNavigate()
   const [tournamentName, setTournamentName] = useState('')
+  const [mtgFormat, setMtgFormat] = useState<MtgFormat>('pioneer')
+  const [rulesNotes, setRulesNotes] = useState('')
   const [players, setPlayers] = useState<PlayerInput[]>([newPlayer(), newPlayer()])
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -42,7 +46,10 @@ export default function CreateTournamentPage() {
     setSubmitting(true)
     setError(null)
     try {
-      const { tid, pids } = await createTournament(tournamentName, players)
+      const { tid, pids } = await createTournament(tournamentName, players, {
+        format: mtgFormat,
+        rulesNotes,
+      })
       setCreatedTid(tid)
       setCreatedPids(pids)
     } catch (e) {
@@ -85,7 +92,7 @@ export default function CreateTournamentPage() {
       <div className="mb-10">
         <p className="section-title mb-2">New Tournament</p>
         <h1 className="font-cinzel font-bold text-4xl text-white">Create Tournament</h1>
-        <p className="text-gray-500 mt-2 font-inter">Pioneer · Round Robin · Best of Three</p>
+        <p className="text-gray-500 mt-2 font-inter">Set format and house rules for this cup.</p>
       </div>
 
       <div className="card-surface p-6 mb-6">
@@ -96,6 +103,49 @@ export default function CreateTournamentPage() {
           placeholder="e.g. Spring 2026 Pioneer League"
           className="w-full bg-mtg-surface border border-mtg-border rounded px-4 py-3 text-white font-inter placeholder-gray-600 focus:border-gold focus:outline-none"
         />
+      </div>
+
+      <div className="card-surface p-6 mb-6">
+        <label className="section-title block mb-3">Cup Rules</label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-cinzel uppercase tracking-widest text-gray-500 mb-2">
+              MTG Format
+            </label>
+            <select
+              value={mtgFormat}
+              onChange={e => setMtgFormat(e.target.value as MtgFormat)}
+              className="w-full bg-mtg-surface border border-mtg-border rounded px-4 py-3 text-white font-inter focus:border-gold focus:outline-none"
+            >
+              {MTG_FORMAT_OPTIONS.map(option => (
+                <option key={option.value} value={option.value} className="bg-mtg-surface text-white">
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-cinzel uppercase tracking-widest text-gray-500 mb-2">
+              Match Structure
+            </label>
+            <div className="h-[50px] px-4 flex items-center rounded border border-mtg-border bg-mtg-card text-gray-300 font-inter text-sm">
+              Round Robin · Best of 3
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <label className="block text-xs font-cinzel uppercase tracking-widest text-gray-500 mb-2">
+            Optional House Rules
+          </label>
+          <textarea
+            value={rulesNotes}
+            onChange={e => setRulesNotes(e.target.value)}
+            rows={3}
+            placeholder="Example: No proxy cards. Sideboards must be registered before round 1."
+            className="w-full bg-mtg-surface border border-mtg-border rounded px-4 py-3 text-white font-inter text-sm placeholder-gray-600 focus:border-gold focus:outline-none resize-y"
+          />
+        </div>
       </div>
 
       <div className="card-surface p-6 mb-6">

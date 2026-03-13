@@ -9,6 +9,7 @@
     "rules": "storage.rules"
   },
   "hosting": {
+    "site": "mtg-tournament-internal",
     "public": "dist",
     "ignore": [
       "firebase.json",

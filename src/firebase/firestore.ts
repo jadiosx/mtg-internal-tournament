@@ -22,6 +22,7 @@ import type { Player } from '../types/player'
 import type { Match } from '../types/match'
 import type { Round } from '../types/round'
 import type { StandingsDoc } from '../types/standings'
+import { toMtgFormat } from '../lib/tournamentFormat'
 
 // --- Converters ---
 
@@ -35,6 +36,10 @@ const tournamentConverter: FirestoreDataConverter<Tournament> = {
       name: t.name,
       format: t.format,
       matchFormat: t.matchFormat,
+      rulesNotes: t.rulesNotes,
+      winnerPlayerId: t.winnerPlayerId,
+      winnerName: t.winnerName,
+      winnerPortraitUrl: t.winnerPortraitUrl,
       status: t.status,
       createdAt: serverTimestamp(),
       completedAt: t.completedAt,
@@ -48,8 +53,12 @@ const tournamentConverter: FirestoreDataConverter<Tournament> = {
     return {
       id: snap.id,
       name: d.name,
-      format: d.format,
-      matchFormat: d.matchFormat,
+      format: toMtgFormat(d.format),
+      matchFormat: d.matchFormat === 'bo3' ? 'bo3' : 'bo3',
+      rulesNotes: typeof d.rulesNotes === 'string' ? d.rulesNotes : null,
+      winnerPlayerId: typeof d.winnerPlayerId === 'string' ? d.winnerPlayerId : null,
+      winnerName: typeof d.winnerName === 'string' ? d.winnerName : null,
+      winnerPortraitUrl: typeof d.winnerPortraitUrl === 'string' ? d.winnerPortraitUrl : null,
       status: d.status,
       createdAt: tsToDate(d.createdAt) ?? new Date(),
       completedAt: tsToDate(d.completedAt),

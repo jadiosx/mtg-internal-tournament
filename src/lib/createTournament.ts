@@ -3,6 +3,7 @@ import {
   tournamentsRef, playersRef, matchesRef, roundRef, standingsRef, tournamentRef,
 } from '../firebase/firestore'
 import type { ColorIdentity } from '../types/player'
+import type { MtgFormat } from '../types/tournament'
 import { generateRoundRobin, BYE_ID } from './roundRobin'
 import { computeStandings } from './standings'
 
@@ -12,13 +13,28 @@ export interface PlayerInput {
   colorIdentity: ColorIdentity[]
 }
 
-export async function createTournament(name: string, playerInputs: PlayerInput[]): Promise<{ tid: string; pids: string[] }> {
+interface TournamentRulesInput {
+  format: MtgFormat
+  rulesNotes: string
+}
+
+export async function createTournament(
+  name: string,
+  playerInputs: PlayerInput[],
+  rules: TournamentRulesInput
+): Promise<{ tid: string; pids: string[] }> {
+  const rulesNotes = rules.rulesNotes.trim()
+
   // 1. Tournament document
   const tRef = await addDoc(tournamentsRef(), {
     id: '',
     name: name.trim(),
-    format: 'pioneer',
+    format: rules.format,
     matchFormat: 'bo3',
+    rulesNotes: rulesNotes.length > 0 ? rulesNotes : null,
+    winnerPlayerId: null,
+    winnerName: null,
+    winnerPortraitUrl: null,
     status: 'draft',
     createdAt: new Date(),
     completedAt: null,

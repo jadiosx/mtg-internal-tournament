@@ -10,6 +10,14 @@ import Badge from '../components/ui/Badge'
 import Spinner from '../components/ui/Spinner'
 import { db } from '../firebase/config'
 import { doc, updateDoc } from 'firebase/firestore'
+import { formatMtgFormat } from '../lib/tournamentFormat'
+
+const CHAMPION_FALLBACK_GRADIENT = [
+  'from-amber-700 via-yellow-500 to-orange-500',
+  'from-rose-700 via-fuchsia-500 to-orange-500',
+  'from-emerald-700 via-teal-500 to-sky-500',
+  'from-indigo-700 via-blue-500 to-cyan-500',
+]
 
 export default function TournamentOverviewPage() {
   const { tid } = useParams<{ tid: string }>()
@@ -21,8 +29,16 @@ export default function TournamentOverviewPage() {
     if (!tid) return
     setCompleting(true)
     try {
+      const winnerEntry = entries[0]
+      const winner = winnerEntry ? playerMap.get(winnerEntry.playerId) : null
       const ref = doc(db, 'tournaments', tid)
-      await updateDoc(ref, { status: 'completed' } as any)
+      await updateDoc(ref, {
+        status: 'completed',
+        completedAt: new Date(),
+        winnerPlayerId: winner?.id ?? null,
+        winnerName: winner ? (winner.alias ?? winner.name) : null,
+        winnerPortraitUrl: winner?.portraitUrl ?? null,
+      } as any)
     } finally {
       setCompleting(false)
     }
@@ -42,6 +58,10 @@ export default function TournamentOverviewPage() {
   const totalMatchesPerPlayer = (tournament.totalRounds ?? 0)
   const entries = computeStandings(tournament.playerIds, matches, totalMatchesPerPlayer)
   const topPlayers = entries.slice(0, 3)
+  const championId = tournament.winnerPlayerId ?? entries[0]?.playerId ?? null
+  const champion = championId ? playerMap.get(championId) : null
+  const championName = tournament.winnerName ?? (champion ? (champion.alias ?? champion.name) : null)
+  const championPortraitUrl = tournament.winnerPortraitUrl ?? champion?.portraitUrl ?? null
 
   const roundComplete = activeMatches.length > 0 && completedInRound === activeMatches.length
 
@@ -58,7 +78,7 @@ export default function TournamentOverviewPage() {
             {tournament.name}
           </h1>
           <div className="flex flex-wrap items-center gap-4 text-gray-400 font-inter">
-            <span>Pioneer · Round Robin · BO3</span>
+            <span>{formatMtgFormat(tournament.format)} · Round Robin · BO3</span>
             <span className="text-mtg-border">|</span>
             <span>{players.length} Players</span>
             {tournament.currentRound && tournament.totalRounds && (
@@ -70,6 +90,11 @@ export default function TournamentOverviewPage() {
               </>
             )}
           </div>
+          {tournament.rulesNotes && (
+            <p className="mt-3 max-w-3xl text-sm text-gray-300 font-inter">
+              Rules: {tournament.rulesNotes}
+            </p>
+          )}
 
           {/* Admin: Mark as Completed */}
           {isAdmin && tournament.status === 'active' && (
@@ -84,12 +109,41 @@ export default function TournamentOverviewPage() {
             </div>
           )}
 
-          {/* Completed banner */}
+          {/* Completed champion showcase */}
           {tournament.status === 'completed' && (
-            <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-gold/10 border border-gold/30 rounded-lg">
-              <span className="text-gold font-cinzel font-bold uppercase tracking-widest text-sm">
-                🏆 Tournament Complete
-              </span>
+            <div className="mt-8">
+              <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/25 via-amber-600/10 to-transparent p-5 md:p-6">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,214,102,0.28),transparent_55%)]" />
+                <div className="relative flex items-center gap-4">
+                  <div className="h-20 w-20 md:h-24 md:w-24 shrink-0 rounded-full border-2 border-gold/70 overflow-hidden bg-black/30 shadow-[0_0_30px_rgba(255,214,102,0.25)]">
+                    {championPortraitUrl ? (
+                      <img
+                        src={championPortraitUrl}
+                        alt={championName ?? 'Cup Winner'}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className={`h-full w-full bg-gradient-to-br ${CHAMPION_FALLBACK_GRADIENT[tournament.name.length % CHAMPION_FALLBACK_GRADIENT.length]}`} />
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="font-cinzel text-[10px] md:text-xs uppercase tracking-[0.24em] text-gold/80">
+                      Champion Crowned
+                    </p>
+                    <h2 className="font-cinzel-deco text-2xl md:text-4xl text-gold leading-tight drop-shadow-[0_0_10px_rgba(255,214,102,0.35)]">
+                      {championName ?? 'Winner pending'}
+                    </h2>
+                    <p className="mt-1 text-xs md:text-sm font-inter text-gray-300">
+                      🏆 Cup Winner · {tournament.name}
+                    </p>
+                  </div>
+
+                  <div className="ml-auto text-4xl md:text-5xl text-gold animate-pulse-gold">
+                    👑
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
